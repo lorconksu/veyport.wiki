@@ -44,16 +44,28 @@ Only admins can add servers.
 3. Enter a **Name** for the server (this is just a label — it does not have to match the actual hostname).
 4. Optionally add **Labels** to help you organise servers (e.g. `env:production`, `region:eu-west`).
 5. Click **Add Server**.
-6. AeroDocs generates a one-time install command. It will look something like:
+6. AeroDocs creates the server record and generates a one-time install command. It will look something like:
 
    ```
    curl -fsSL https://aerodocs.example.com/install.sh | bash -s -- --token <token>
    ```
 
-7. Copy the command and run it on the target server as root (or with sudo).
-8. The agent installs, registers with the Hub using the token, and the server card will change from amber to green within a few seconds.
+7. Copy the command and run it on the target server as root (or with `sudo`). The script downloads and installs the AeroDocs agent, then registers the server with the Hub using the embedded token.
+8. Once the agent connects, the server card changes from amber (Pending) to green (Online) automatically — no page refresh needed.
 
 The registration token is single-use and expires after a short period. If you do not run the command in time, delete the server and add it again to get a fresh token.
+
+---
+
+## Auto-Refresh
+
+The Fleet Dashboard polls the Hub every **10 seconds** and updates all server cards in place. You do not need to reload the page to see status changes.
+
+---
+
+## Opening a Server
+
+Click a **server name** (or anywhere on the server card body) to open the [[Server Detail]] page for that server. From there you can browse the remote filesystem, tail logs, and upload files.
 
 ---
 
@@ -69,10 +81,25 @@ Click the checkbox on any server card to select it. A toolbar will appear at the
 
 ---
 
-## Deleting Servers
+## Unregistering Servers
 
-**Single server:** Click the three-dot menu on a server card and choose **Delete**. You will be asked to confirm.
+Unregistering a server removes it from AeroDocs and cleans up the agent on the remote machine in one step.
 
-**Multiple servers:** Select the servers you want to remove using the checkboxes, then click **Delete Selected** in the bulk action toolbar.
+**Single server:** Click the three-dot menu on a server card and choose **Unregister**. You will be asked to confirm.
 
-Deleting a server removes it from the Hub's database. It does not uninstall the agent from the remote machine — you will need to do that manually if required.
+**Multiple servers:** Select the servers you want to remove using the checkboxes, then click **Unregister Selected** in the bulk action toolbar.
+
+### What Unregister does
+
+When you unregister a server, the Hub sends a cleanup command to the agent on that machine. The agent will:
+
+1. Stop the `aerodocs-agent` systemd service
+2. Remove the agent binary
+3. Remove the configuration file (`/etc/aerodocs/agent.conf`)
+4. Remove the dropzone staging directory
+
+Once cleanup is confirmed, the server record is deleted from the Hub database.
+
+**If the agent is offline** (unreachable at the time of unregistration), the Hub skips the remote cleanup step and deletes the server record from the database only. You will need to clean up the agent files on that machine manually if desired.
+
+The unregister action is recorded in the [[Audit Logs]] as `server.unregistered`.
