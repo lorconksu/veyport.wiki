@@ -20,7 +20,7 @@
 
 ```bash
 # Download the compose file
-curl -O https://raw.githubusercontent.com/yiucloud/aerodocs/main/docker-compose.yml
+curl -O https://raw.githubusercontent.com/lorconksu/aerodocs/main/docker-compose.yml
 
 # Start AeroDocs
 docker compose up -d
@@ -352,10 +352,10 @@ AeroDocs can be deployed in a Proxmox LXC container as a lightweight alternative
 
 ### Example: Proxmox LXC with Traefik
 
-If Traefik runs on a separate LXC (e.g., LXC 101) and AeroDocs runs on LXC 110 at `10.10.1.96`:
+If Traefik runs on a separate LXC and AeroDocs runs in another container at `192.0.2.10`:
 
 ```yaml
-# /etc/traefik/dynamic/aerodocs.yml on the Traefik LXC
+# /etc/traefik/dynamic/aerodocs.yml on the Traefik host
 http:
   routers:
     aerodocs:
@@ -374,11 +374,11 @@ http:
     aerodocs:
       loadBalancer:
         servers:
-          - url: "http://10.10.1.96:8081"
+          - url: "http://192.0.2.10:8081"
     aerodocs-grpc:
       loadBalancer:
         servers:
-          - url: "h2c://10.10.1.96:9090"
+          - url: "h2c://192.0.2.10:9090"
 ```
 
 In the AeroDocs container, bind the HTTP and gRPC ports to `0.0.0.0` so Traefik can reach them across the LXC network.

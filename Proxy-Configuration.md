@@ -135,7 +135,7 @@ http:
     aerodocs-svc:
       loadBalancer:
         servers:
-          - url: "http://10.10.1.96:8081"
+          - url: "http://192.0.2.10:8081"
         healthCheck:
           path: /api/health
           interval: 30s
@@ -158,14 +158,14 @@ tcp:
     aerodocs-grpc-svc:
       loadBalancer:
         servers:
-          - address: "10.10.1.96:9090"
+          - address: "192.0.2.10:9090"
 ```
 
 **Key points:**
 - The HTTP service uses a standard `http` router with `certResolver: letsencrypt` -- Traefik terminates TLS and forwards plaintext to port 8081.
 - The gRPC service uses a `tcp` router with `tls.passthrough: true` -- Traefik forwards the raw TLS stream to port 9090 without decrypting it.
 - The health check on `/api/health` lets Traefik detect if the Hub is down.
-- Replace `10.10.1.96` with the IP or hostname of your Hub server.
+- Replace `192.0.2.10` with the IP or hostname of your Hub server.
 
 ### Docker Compose with Traefik labels
 
